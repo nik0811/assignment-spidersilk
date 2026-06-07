@@ -1,0 +1,27 @@
+---
+- name: Create namespace
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ namespace }}"
+
+- name: Generate helm values
+  template:
+    src: values.yml.j2
+    dest: /tmp/helm-values-{{ env }}.yml
+
+- name: Create configmap
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: csv-processor-config
+        namespace: "{{ namespace }}"
+      data:
+        S3_BUCKET: "{{ s3_bucket }}"
+        AWS_REGION: "{{ aws_region }}"

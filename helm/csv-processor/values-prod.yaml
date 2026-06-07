@@ -1,0 +1,39 @@
+replicaCount: 3
+
+app:
+  image: csv-processor
+  tag: v1.0.0
+
+nginx:
+  image: csv-processor-nginx
+  tag: v1.0.0
+
+service:
+  type: LoadBalancer
+  port: 80
+
+resources:
+  app:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  nginx:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPU: 60
+
+config:
+  s3Bucket: csv-processor-prod
+  awsRegion: us-east-1

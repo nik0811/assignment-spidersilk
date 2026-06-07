@@ -1,0 +1,8 @@
+---
+env: dev
+namespace: csv-processor-dev
+s3_bucket: csv-processor-dev
+aws_region: us-east-1
+replica_count: 1
+app_image: csv-processor:latest
+nginx_image: csv-processor-nginx:latest

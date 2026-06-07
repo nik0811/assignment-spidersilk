@@ -1,0 +1,117 @@
+---
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: spidersilk-ondemand
+  labels:
+    kops.k8s.io/cluster: test-spidersilk.k8s.local
+
+spec:
+  role: Node
+
+  machineType: t3.small
+  
+  # Spread across all AZs for HA
+  subnets:
+    - spidersilk-private-us-east-1a
+    - spidersilk-private-us-east-1b
+    - spidersilk-private-us-east-1c
+
+  minSize: 3
+  maxSize: 10
+
+  # Use latest Ubuntu 22.04
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+
+  rootVolume:
+    size: 100
+    type: gp3
+    iops: 3000
+    throughput: 125
+
+  instanceMetadata:
+    httpTokens: required
+    httpPutResponseHopLimit: 1
+
+  detailedInstanceMonitoring: true
+
+  # Cloud labels for cost allocation
+  cloudLabels:
+    Environment: test
+    Team: spidersilk-platform
+    ManagedBy: kops
+
+  nodeLabels:
+    workload: general
+    lifecycle: ondemand
+    node.kubernetes.io/instance-type: ondemand
+
+  taints: []
+
+  # Update strategy
+  rollingUpdate:
+    maxUnavailable: 1
+    maxSurge: 1
+
+---
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: spidersilk-spot
+  labels:
+    kops.k8s.io/cluster: test-spidersilk.k8s.local
+
+spec:
+  role: Node
+
+  # Mixed instance types for better spot availability
+  mixedInstancesPolicy:
+    instances:
+      - t3.small
+      - t3a.small
+      - t2.small
+    onDemandBase: 0
+    onDemandAboveBase: 0
+    spotAllocationStrategy: capacity-optimized
+
+  subnets:
+    - spidersilk-private-us-east-1a
+    - spidersilk-private-us-east-1b
+    - spidersilk-private-us-east-1c
+
+  minSize: 0
+  maxSize: 30
+
+  # Root volume configuration
+  rootVolume:
+    size: 100
+    type: gp3
+    iops: 3000
+    throughput: 125
+
+  # Instance metadata options
+  instanceMetadata:
+    httpTokens: required
+    httpPutResponseHopLimit: 1
+
+  detailedInstanceMonitoring: true
+
+  cloudLabels:
+    Environment: test
+    Team: platform
+    ManagedBy: kops
+
+  nodeLabels:
+    workload: general
+    lifecycle: spot
+    node.kubernetes.io/instance-type: spot
+
+  taints:
+    - kubernetes.io/lifecycle=spot:NoSchedule
+
+  rollingUpdate:
+    maxUnavailable: "50%"
+    maxSurge: 2
+
+  # Spot interruption handling
+  spotInterruptionHandler: true

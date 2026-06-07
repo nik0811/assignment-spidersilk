@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kube-system
+
+resources:
+  - aws-vpc-cni.yml
+  - cluster-autoscaler.yml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: cluster-addons
+      app.kubernetes.io/managed-by: kustomize
+    includeSelectors: false

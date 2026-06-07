@@ -1,0 +1,13 @@
+replicaCount: {{ replica_count }}
+
+app:
+  image: {{ app_image.split(':')[0] }}
+  tag: {{ app_image.split(':')[1] }}
+
+nginx:
+  image: {{ nginx_image.split(':')[0] }}
+  tag: {{ nginx_image.split(':')[1] }}
+
+config:
+  s3Bucket: {{ s3_bucket }}
+  awsRegion: {{ aws_region }}

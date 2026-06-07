@@ -1,0 +1,39 @@
+replicaCount: 1
+
+app:
+  image: 339245256944.dkr.ecr.us-east-1.amazonaws.com/csv-processor
+  tag: latest
+
+nginx:
+  image: 339245256944.dkr.ecr.us-east-1.amazonaws.com/csv-processor-nginx
+  tag: latest
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  app:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  nginx:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPU: 80
+
+config:
+  s3Bucket: csv-processor-bucket-dev
+  awsRegion: us-east-1

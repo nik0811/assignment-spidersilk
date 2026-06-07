@@ -1,0 +1,8 @@
+---
+- name: Deploy CSV Processor
+  hosts: all
+  vars_files:
+    - group_vars/{{ env }}.yml
+  roles:
+    - app-config
+    - deploy

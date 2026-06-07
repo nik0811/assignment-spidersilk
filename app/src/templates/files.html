@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Processed Files</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Processed Files</h1>
+
+        {% if files %}
+        <table>
+            <tr>
+                <th>File</th>
+                <th>Size</th>
+                <th>Uploaded</th>
+            </tr>
+            {% for f in files %}
+            <tr>
+                <td>{{ f.original }}</td>
+                <td>{{ f.size }} bytes</td>
+                <td>{{ f.uploaded_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>No files processed yet.</p>
+        {% endif %}
+
+        <a href="/">Back to Home</a>
+    </div>
+</body>
+</html>

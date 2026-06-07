@@ -1,0 +1,9 @@
+---
+- name: Deploy with helm
+  kubernetes.core.helm:
+    name: csv-processor
+    chart_ref: "{{ playbook_dir }}/../helm/csv-processor"
+    release_namespace: "{{ namespace }}"
+    values_files:
+      - /tmp/helm-values-{{ env }}.yml
+    state: present

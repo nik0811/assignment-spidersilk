@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSV Result</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Processed: {{ filename }}</h1>
+        
+        <p>
+            Total rows: {{ rows|length }}
+            {% if s3_uploaded %}
+            <span class="success">- Uploaded to S3</span>
+            {% else %}
+            <span class="error">- S3 upload failed</span>
+            {% endif %}
+        </p>
+
+        <table>
+            <tr>
+                <th>Product ID</th>
+                <th>Name</th>
+                <th>Price</th>
+            </tr>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.product_id }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.price }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <a href="/">Back to Home</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+    spec:
+      initContainers:
+        - name: copy-static
+          image: {{ .Values.app.image }}:{{ .Values.app.tag }}
+          command: ['sh', '-c', 'cp -r /app/static/* /shared-static/']
+          volumeMounts:
+            - name: static-files
+              mountPath: /shared-static
+
+      containers:
+        - name: nginx
+          image: {{ .Values.nginx.image }}:{{ .Values.nginx.tag }}
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: static-files
+              mountPath: /app/static
+          resources:
+            requests:
+              cpu: {{ .Values.resources.nginx.requests.cpu }}
+              memory: {{ .Values.resources.nginx.requests.memory }}
+            limits:
+              cpu: {{ .Values.resources.nginx.limits.cpu }}
+              memory: {{ .Values.resources.nginx.limits.memory }}
+
+        - name: app
+          image: {{ .Values.app.image }}:{{ .Values.app.tag }}
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+          resources:
+            requests:
+              cpu: {{ .Values.resources.app.requests.cpu }}
+              memory: {{ .Values.resources.app.requests.memory }}
+            limits:
+              cpu: {{ .Values.resources.app.limits.cpu }}
+              memory: {{ .Values.resources.app.limits.memory }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+
+      volumes:
+        - name: static-files
+          emptyDir: {}
